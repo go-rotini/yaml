@@ -76,8 +76,10 @@ func detectAndConvertEncoding(src []byte) ([]byte, error) {
 	return src, nil
 }
 
-// decodeUTF16 converts data to UTF-8. An odd byte at the end is ignored.
 func decodeUTF16(data []byte, order binary.ByteOrder) ([]byte, error) {
+	if len(data)%2 != 0 {
+		data = data[:len(data)-1] //nolint:gosec // G602: an odd length is at least 1
+	}
 	var buf []byte
 	for i := 0; i+1 < len(data); i += 2 {
 		code := order.Uint16(data[i : i+2])
@@ -99,9 +101,10 @@ func decodeUTF16(data []byte, order binary.ByteOrder) ([]byte, error) {
 	return buf, nil
 }
 
-// decodeUTF32 converts data to UTF-8. Up to three bytes at the end that don't make a character
-// are ignored.
 func decodeUTF32(data []byte, order binary.ByteOrder) ([]byte, error) {
+	if len(data)%4 != 0 {
+		data = data[:len(data)&^3] //nolint:gosec // G602: clearing bits never makes the length larger
+	}
 	var buf []byte
 	for i := 0; i+3 < len(data); i += 4 {
 		code := order.Uint32(data[i : i+4])
