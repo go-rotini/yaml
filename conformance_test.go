@@ -445,7 +445,10 @@ func TestYAMLTestSuiteJSON(t *testing.T) {
 					return
 				}
 				if !reflect.DeepEqual(normalizeJSON(expectedDocs[i]), normalizeJSON(got)) {
-					expBytes, _ := json.Marshal(expectedDocs[i])
+					expBytes, err := json.Marshal(expectedDocs[i])
+					if err != nil {
+						t.Errorf("doc %d: json marshal of the expected value failed: %v", i, err)
+					}
 					t.Errorf("doc %d JSON mismatch:\nexpected: %s\ngot:      %s", i, expBytes, gotBytes)
 					failed++
 					return
